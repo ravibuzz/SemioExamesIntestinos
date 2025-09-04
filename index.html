@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interativo de Semiologia Intestinal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .commentary-box {
+            border-left-width: 4px;
+        }
+        .correct-commentary {
+            border-color: #22c55e; /* green-500 */
+            background-color: #f0fdf4; /* green-50 */
+        }
+        .incorrect-commentary {
+            border-color: #ef4444; /* red-500 */
+            background-color: #fef2f2; /* red-50 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen flex items-center justify-center p-4">
+
+    <div id="quiz-container" class="w-full max-w-4xl mx-auto bg-white p-6 sm:p-8 rounded-2xl shadow-lg">
+        <div id="start-screen">
+            <h1 class="text-3xl sm:text-4xl font-bold text-center text-gray-800 mb-4">Quiz de Semiologia Intestinal</h1>
+            <p class="text-center text-gray-600 mb-8">Teste seus conhecimentos em Apendicite, Doença Diverticular e Doenças Inflamatórias Intestinais. Questões de nível superior para estudantes de medicina.</p>
+            <div class="text-center">
+                <button id="start-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors text-lg shadow-md">Iniciar Quiz</button>
+            </div>
+        </div>
+
+        <div id="quiz-screen" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-blue-700">Semiologia Intestinal</h2>
+                <div id="question-counter" class="text-lg font-semibold text-gray-500"></div>
+            </div>
+            
+            <div id="progress-bar-container" class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+                <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500"></div>
+            </div>
+
+            <div id="question-area">
+                <p id="question-text" class="text-xl font-semibold mb-6"></p>
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- As opções serão inseridas aqui pelo JS -->
+                </div>
+            </div>
+
+            <div id="feedback-area" class="mt-6 hidden">
+                 <!-- Comentários das alternativas serão inseridos aqui -->
+            </div>
+            
+            <div class="mt-8 flex justify-end">
+                <button id="next-btn" class="bg-gray-800 text-white font-bold py-2 px-6 rounded-lg hover:bg-gray-900 transition-colors hidden">Próxima Questão</button>
+            </div>
+        </div>
+        
+        <div id="result-screen" class="hidden text-center">
+            <h2 class="text-3xl font-bold mb-4">Quiz Finalizado!</h2>
+            <p class="text-xl mb-2">Sua pontuação final é:</p>
+            <p id="score-text" class="text-5xl font-bold text-blue-600 mb-8"></p>
+            <button id="restart-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors text-lg">Tentar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            // Bloco 1: Apendicite Aguda
+            {
+                question: "Um residente de cirurgia geral está preparando uma apresentação sobre abdome agudo e revisa a epidemiologia da apendicite aguda. Com base nos dados do material de estudo, qual das seguintes afirmações descreve mais precisamente o perfil epidemiológico desta condição?",
+                options: [
+                    { text: "A apendicite aguda é uma causa rara de cirurgia de emergência, com uma incidência de menos de 30.000 casos por ano e acomete predominantemente indivíduos entre 50 e 60 anos.", commentary: "Incorreto. A incidência é de aproximadamente 300.000 casos por ano, sendo uma causa comum de cirurgia. O pico de incidência é em jovens, entre 20 e 30 anos." },
+                    { text: "A condição tem uma prevalência notavelmente maior em mulheres, na proporção de 3:1, e o risco de desenvolvimento ao longo da vida é de aproximadamente 20%.", commentary: "Incorreto. A prevalência é ligeiramente maior em homens (razão de 1,3:1) e o risco de desenvolvimento ao longo da vida é de 6 a 8%." },
+                    { text: "É uma indicação frequente de cirurgia de emergência em adultos jovens, com pico de incidência entre 20 e 30 anos, e uma prevalência ligeiramente maior em homens.", correct: true, commentary: "Correto. Esta alternativa resume com precisão os dados epidemiológicos apresentados no material: causa comum de cirurgia em jovens, pico de 20-30 anos e leve predomínio masculino." },
+                    { text: "A principal causa infecciosa está relacionada à bactéria H. pylori, e a fisiopatologia invariavelmente se inicia pela compressão arterial direta, sem obstrução luminal prévia.", commentary: "Incorreto. As bactérias mais comuns são E. coli e Bacteroides fragilis. A fisiopatologia clássica inicia-se com obstrução da luz do apêndice, não por compressão arterial primária." }
+                ]
+            },
+            {
+                question: "Durante a discussão de um caso de apendicite aguda perfurada, um professor questiona um interno sobre a sequência fisiopatológica exata que leva a essa complicação. Qual alternativa descreve corretamente a cascata de eventos?",
+                options: [
+                    { text: "Invasão bacteriana primária da mucosa → estase venosa e linfática → obstrução luminal por hiperplasia linfoide → aumento da pressão intraluminal → perfuração.", commentary: "Incorreto. A sequência está invertida. A obstrução luminal é o evento inicial que desencadeia o aumento da pressão e o comprometimento vascular, levando à invasão bacteriana secundária." },
+                    { text: "Obstrução da luz apendicular → acúmulo de muco e aumento da pressão intraluminal → comprometimento vascular (estase venosa e compressão arterial) → isquemia e invasão bacteriana → perfuração.", correct: true, commentary: "Correto. Esta é a sequência fisiopatológica clássica da apendicite aguda, começando pela obstrução e progredindo para isquemia, infecção e, por fim, perfuração." },
+                    { text: "Compressão arterial extrínseca por um tumor adjacente → isquemia da parede do apêndice → translocação bacteriana → obstrução secundária por edema → formação de abscesso.", commentary: "Incorreto. Embora um tumor possa ser uma causa de obstrução, a sequência típica envolve o aumento da pressão intraluminal como fator primário de comprometimento vascular, e não uma compressão arterial extrínseca isolada." },
+                    { text: "Infecção sistêmica por Pseudomonas → bacteremia com semeadura no apêndice → hiperplasia linfonodal reativa → estase de muco → aumento da pressão e necrose.", commentary: "Incorreto. A apendicite é tipicamente uma infecção localizada ascendente após uma obstrução, e não resultado de uma bacteremia sistêmica que se aloja no apêndice." }
+                ]
+            },
+            {
+                question: "Um estudante de medicina do 5º ano, ao estudar a microbiologia da apendicite aguda, precisa identificar os agentes etiológicos mais comuns envolvidos no processo infeccioso. Qual dos seguintes grupos de bactérias representa os patógenos mais frequentemente associados a essa condição?",
+                options: [
+                    { text: "Staphylococcus aureus, Streptococcus pyogenes e Clostridium difficile.", commentary: "Incorreto. Estes patógenos estão mais associados a infecções de pele, garganta e colite pseudomembranosa, respectivamente, não sendo os agentes primários na apendicite." },
+                    { text: "Helicobacter pylori, Campylobacter jejuni e Salmonella enterica.", commentary: "Incorreto. Estas bactérias são causas conhecidas de gastrite, úlceras e gastroenterites infecciosas, mas não são os agentes típicos da flora polimicrobiana encontrada na apendicite aguda." },
+                    { text: "Chlamydia trachomatis, Neisseria gonorrhoeae e Mycoplasma pneumoniae.", commentary: "Incorreto. Estes são agentes etiológicos de infecções sexualmente transmissíveis e pneumonia atípica, sem relação com a apendicite." },
+                    { text: "Escherichia coli, Bacteroides fragilis e Pseudomonas.", correct: true, commentary: "Correto. O material de estudo cita explicitamente Escherichia coli, Bacteroides fragilis e Pseudomonas como as bactérias mais comuns encontradas na apendicite aguda." }
+                ]
+            },
+            {
+                question: "A etiopatogenia da apendicite aguda é multifatorial, mas geralmente segue uma via final comum. Qual dos seguintes fatores é considerado o evento inicial mais comum no desenvolvimento da apendicite aguda?",
+                options: [
+                    { text: "Uma resposta autoimune que causa inflamação primária da mucosa.", commentary: "Incorreto. A apendicite não é primariamente uma doença autoimune; a inflamação é uma consequência da obstrução e da proliferação bacteriana." },
+                    { text: "Obstrução da luz do apêndice por um fecálito.", correct: true, commentary: "Correto. O documento afirma que a obstrução por fecálito, hiperplasia linfoide, entre outros, é o gatilho inicial da cascata fisiopatológica, sendo o fecálito a causa mais comum." },
+                    { text: "Isquemia primária causada por um êmbolo arterial.", commentary: "Incorreto. A isquemia na apendicite é secundária ao aumento da pressão intraluminal e à compressão vascular, não sendo um evento embólico primário." },
+                    { text: "Infecção viral que leva à hiperplasia linfonodal.", commentary: "Incorreto. Embora a hiperplasia linfonodal possa causar obstrução, ela é uma das possíveis causas, e não uma infecção viral direta do apêndice como evento primário." }
+                ]
+            },
+            {
+                question: "Analisando os dados demográficos da apendicite aguda, é correto afirmar que:",
+                options: [
+                    { text: "A chance de um indivíduo desenvolver a doença durante a vida é inferior a 5%.", commentary: "Incorreto. O texto informa que a chance de desenvolver a doença durante a vida é de 6 a 8%." },
+                    { text: "A doença é mais prevalente na população idosa, com pico de incidência após os 60 anos.", commentary: "Incorreto. O predomínio é em indivíduos jovens, com pico de incidência entre 20 e 30 anos." },
+                    { text: "Existe um predomínio da doença em homens, com uma razão de aproximadamente 1,3 para 1.", correct: true, commentary: "Correto. O documento afirma explicitamente uma 'prevalência maior em homens, aproximadamente 1,3:1'." },
+                    { text: "A incidência anual da doença é de cerca de 30.000 pessoas, sendo uma condição relativamente incomum.", commentary: "Incorreto. A incidência anual é de aproximadamente 300.000 pessoas, tornando-a uma condição comum." }
+                ]
+            },
+             {
+                question: "Um paciente de 25 anos chega ao pronto-socorro com a clássica sequência de sintomas da apendicite aguda, que ocorre em 95% dos casos. Qual das seguintes opções descreve corretamente essa cronologia, conhecida como cronologia de Murphy?",
+                options: [
+                    { text: "Náuseas e vômitos, seguidos de dor na fossa ilíaca direita (FID) e, por fim, anorexia e febre.", commentary: "Incorreto. A anorexia geralmente precede a dor, e a dor migra da região periumbilical para a FID antes de se intensificar." },
+                    { text: "Febre alta, seguida de dor abdominal difusa, anorexia e, finalmente, náuseas.", commentary: "Incorreto. A febre geralmente é baixa no início e a dor abdominal torna-se localizada, não permanecendo difusa." },
+                    { text: "Anorexia, seguida por dor abdominal (inicialmente periumbilical e depois na FID) e, subsequentemente, náuseas e vômitos.", correct: true, commentary: "Correto. Esta é a cronologia de Murphy clássica, descrita no material como: anorexia → dor abdominal (epigástrica/periumbilical que migra para FID) → náuseas e vômitos." },
+                    { text: "Dor súbita e intensa na FID, seguida por constipação, anorexia e febre baixa.", commentary: "Incorreto. A dor raramente começa de forma súbita e intensa na FID; a característica marcante é sua migração." }
+                ]
+            },
+            {
+                question: "Durante o exame físico de um paciente com suspeita de apendicite aguda, o médico realiza uma manobra que consiste na palpação profunda do quadrante inferior esquerdo do abdome, que desencadeia dor no quadrante inferior direito. Como este sinal é denominado?",
+                options: [
+                    { text: "Sinal de Blumberg.", commentary: "Incorreto. O Sinal de Blumberg é a dor à descompressão brusca no ponto de McBurney (FID), indicando irritação peritoneal localizada." },
+                    { text: "Sinal do Psoas.", commentary: "Incorreto. O Sinal do Psoas é a dor provocada pela hiperextensão da coxa direita, sugerindo um apêndice retrocecal inflamado em contato com o músculo psoas." },
+                    { text: "Sinal de Rovsing.", correct: true, commentary: "Correto. O Sinal de Rovsing é exatamente a dor referida na FID durante a palpação do quadrante inferior esquerdo. Isso ocorre pela distensão dos gases no cólon, que irrita o peritônio inflamado na FID." },
+                    { text: "Sinal do Obturador.", commentary: "Incorreto. O Sinal do Obturador é a dor à rotação interna da coxa direita fletida, indicando um apêndice pélvico inflamado próximo ao músculo obturador interno." }
+                ]
+            },
+            {
+                question: "Uma paciente de 22 anos, com suspeita de apendicite, relata dor intensa na fossa ilíaca direita ao tossir. Este achado semiológico é conhecido como:",
+                options: [
+                    { text: "Sinal de Lapinsky.", commentary: "Incorreto. O Sinal de Lapinsky é a dor na FID ao comprimir a região enquanto o paciente eleva a perna direita estendida." },
+                    { text: "Sinal de Dunphy.", correct: true, commentary: "Correto. O Sinal de Dunphy é a exacerbação da dor na FID com a tosse, um indicador de irritação peritoneal." },
+                    { text: "Sinal de Blumberg.", commentary: "Incorreto. O Sinal de Blumberg é a dor à descompressão brusca na FID, não relacionada à tosse." },
+                    { text: "Sinal do Psoas.", commentary: "Incorreto. O Sinal do Psoas é a dor à hiperextensão da coxa, não relacionada à tosse." }
+                ]
+            },
+            {
+                question: "Um paciente com suspeita de apendicite aguda é instruído a realizar a hiperextensão da coxa direita contra a resistência da mão do examinador, o que provoca dor abdominal. Esta manobra investiga qual sinal e está mais associada a qual localização do apêndice?",
+                options: [
+                    { text: "Sinal do Obturador, sugestivo de apêndice em localização pélvica.", commentary: "Incorreto. O Sinal do Obturador é testado com a rotação interna da coxa fletida, não com a hiperextensão, e sugere localização pélvica." },
+                    { text: "Sinal do Psoas, sugestivo de apêndice em localização retrocecal.", correct: true, commentary: "Correto. A manobra descrita testa o Sinal do Psoas. A dor ocorre porque o apêndice inflamado em posição retrocecal irrita o músculo psoas durante o movimento de hiperextensão." },
+                    { text: "Sinal de Rovsing, sugestivo de apêndice em localização anterior.", commentary: "Incorreto. O Sinal de Rovsing é provocado pela palpação do quadrante inferior esquerdo e não envolve movimento da coxa." },
+                    { text: "Sinal de Lapinsky, sugestivo de apêndice perfurado.", commentary: "Incorreto. O Sinal de Lapinsky envolve a elevação da perna estendida contra resistência, e não a hiperextensão da coxa." }
+                ]
+            },
+            {
+                question: "Um paciente de 28 anos apresenta-se com dor abdominal que começou há 18 horas. Inicialmente era uma dor periumbilical mal definida, mas nas últimas 6 horas, tornou-se mais localizada e intensa na fossa ilíaca direita. Ele também relata anorexia e náuseas. Essa migração da dor é explicada por:",
+                options: [
+                    { text: "A perfuração do apêndice, levando à peritonite generalizada.", commentary: "Incorreto. A perfuração levaria a uma dor difusa e intensa (peritonite generalizada), não a uma dor mais localizada." },
+                    { text: "O acometimento do peritônio parietal adjacente ao apêndice inflamado, que transita a dor de visceral para somática.", correct: true, commentary: "Correto. A dor inicial é visceral, mediada por fibras autonômicas, sendo mal localizada (periumbilical). Quando a inflamação atinge o peritônio parietal, inervado por fibras somáticas, a dor torna-se bem localizada na FID." },
+                    { text: "A obstrução progressiva do fluxo sanguíneo arterial para o apêndice.", commentary: "Incorreto. A isquemia contribui para a intensidade da dor, mas não explica a migração da localização periumbilical para a FID." },
+                    { text: "A irritação do nervo obturador devido à proximidade do apêndice inflamado.", commentary: "Incorreto. A irritação do nervo obturador causaria dor referida na coxa medial e está relacionada a um apêndice pélvico, não explicando a migração clássica da dor." }
+                ]
+            },
+            {
+                question: "Uma paciente grávida de 30 semanas apresenta dor abdominal no hipocôndrio direito, febre baixa e leucocitose. A equipe médica suspeita de apendicite aguda. Qual é a particularidade anatômica e diagnóstica esperada nesta situação?",
+                options: [
+                    { text: "O apêndice geralmente está em sua posição anatômica normal, mas a dor é referida no hipocôndrio direito devido a alterações hormonais.", commentary: "Incorreto. A mudança na localização da dor não é por alterações hormonais, mas sim por um deslocamento mecânico do ceco e do apêndice." },
+                    { text: "O apêndice encontra-se deslocado para cima e para o lado pelo útero gravídico, o que pode causar dor em localização atípica.", correct: true, commentary: "Correto. O crescimento uterino desloca o apêndice superior e lateralmente, fazendo com que os sintomas de apendicite se manifestem em locais atípicos, como o flanco ou hipocôndrio direito." },
+                    { text: "O exame de escolha é a tomografia computadorizada com contraste, devido à sua alta acurácia, sem restrições na gravidez.", commentary: "Incorreto. A TC com contraste deve ser evitada na gravidez devido à radiação ionizante. A USG ou a ressonância magnética são os métodos de imagem preferenciais." },
+                    { text: "A ultrassonografia é inconclusiva e contraindicada, devendo-se proceder diretamente para a laparotomia exploradora.", commentary: "Incorreto. A ultrassonografia é frequentemente o primeiro exame de imagem a ser realizado em gestantes, embora possa ser de difícil interpretação. Não é contraindicada." }
+                ]
+            },
+            {
+                question: "Um paciente idoso, de 82 anos, é trazido ao hospital com queixas vagas de desconforto abdominal e mal-estar há três dias. Qual apresentação clínica de apendicite aguda é mais provável neste paciente?",
+                options: [
+                    { text: "Febre alta, defesa abdominal proeminente e leucocitose acentuada, com quadro clínico clássico.", commentary: "Incorreto. Esta é a apresentação clássica em adultos jovens. Idosos tendem a ter uma resposta inflamatória atenuada e um quadro clínico mais sutil." },
+                    { text: "Pouca dor, febre baixa ou ausente, e leucocitose discreta, apesar da possível gravidade da doença.", correct: true, commentary: "Correto. O material destaca que idosos frequentemente apresentam 'pouca dor, febre baixa, leucocitose pequena', o que pode mascarar a gravidade da condição e atrasar o diagnóstico." },
+                    { text: "Dor abdominal tipo cólica intensa, associada a diarreia sanguinolenta e vômitos biliosos.", commentary: "Incorreto. Este quadro é mais sugestivo de outras condições, como colite isquêmica ou obstrução intestinal, do que de uma apendicite típica em idosos." },
+                    { text: "Sinal de Blumberg e Rovsing invariavelmente positivos e bem localizados desde o início do quadro.", commentary: "Incorreto. Os sinais de irritação peritoneal podem ser menos evidentes ou ausentes em pacientes idosos devido à frouxidão da parede abdominal e à resposta inflamatória diminuída." }
+                ]
+            },
+            {
+                question: "Um homem de 35 anos apresenta um quadro clínico duvidoso de apendicite aguda. O cirurgião solicita uma ultrassonografia (USG) de abdome para auxiliar no diagnóstico. Qual dos seguintes achados na USG é um critério para apendicite aguda?",
+                options: [
+                    { text: "Apêndice com diâmetro total de 5 mm, facilmente compressível e com peristaltismo presente.", commentary: "Incorreto. Estes são achados de um apêndice normal. Um diâmetro < 6 mm e a compressibilidade afastam o diagnóstico de apendicite." },
+                    { text: "Apêndice com diâmetro total superior a 6 mm, não compressível e aperistáltico.", correct: true, commentary: "Correto. O documento lista como critérios diagnósticos na USG o 'aumento do diâmetro total do apêndice (> 6 mm)' e um apêndice 'aperistáltico, não compressível'." },
+                    { text: "Ausência de líquido livre na cavidade abdominal e ecogenicidade normal da gordura periapendicular.", commentary: "Incorreto. Na apendicite, espera-se o contrário: pode haver líquido livre e há um aumento da ecogenicidade da gordura periapendicular devido à inflamação." },
+                    { text: "Visualização de um fecalito com diâmetro inferior a 2 mm, sem outras alterações no apêndice.", commentary: "Incorreto. A presença de um fecalito é um achado sugestivo, mas isoladamente, sem o espessamento e a não compressibilidade do apêndice, não confirma o diagnóstico." }
+                ]
+            },
+            {
+                question: "Em um paciente adulto, obeso, com quadro clínico sugestivo mas não definitivo de apendicite, a ultrassonografia abdominal foi inconclusiva. Qual é o próximo passo diagnóstico mais adequado e considerado de alta acurácia?",
+                options: [
+                    { text: "Realizar uma laparoscopia diagnóstica imediatamente.", commentary: "Incorreto. A laparoscopia é um procedimento invasivo. Antes de indicá-la, deve-se esgotar as possibilidades diagnósticas não invasivas, especialmente quando o quadro é duvidoso." },
+                    { text: "Repetir a ultrassonografia em 12 horas com outro operador.", commentary: "Incorreto. Embora a USG seja operador-dependente, em um paciente obeso, a limitação é técnica. Repetir o exame provavelmente terá o mesmo resultado inconclusivo. Um método mais robusto é necessário." },
+                    { text: "Solicitar uma tomografia computadorizada (TC) de abdome com contraste.", correct: true, commentary: "Correto. O material indica a TC com contraste como um 'exame de alta acurácia' e é o método de escolha em casos duvidosos e em pacientes obesos, onde a USG tem sua acurácia reduzida." },
+                    { text: "Realizar uma análise de urina e hemograma e, se alterados, indicar a cirurgia.", commentary: "Incorreto. Exames laboratoriais são inespecíficos e servem como suporte. Eles não devem ser usados isoladamente para indicar cirurgia em um quadro clínico duvidoso." }
+                ]
+            },
+            {
+                question: "Uma mulher jovem chega ao pronto-socorro com dor em fossa ilíaca direita. Além dos diagnósticos cirúrgicos, uma ampla gama de diagnósticos diferenciais deve ser considerada. Qual das seguintes condições é um diagnóstico diferencial ginecológico para apendicite aguda?",
+                options: [
+                    { text: "Diverticulite de Meckel.", commentary: "Incorreto. A diverticulite de Meckel é um diagnóstico diferencial cirúrgico, não ginecológico." },
+                    { text: "Adenite mesentérica.", commentary: "Incorreto. A adenite mesentérica é um diagnóstico diferencial clínico/cirúrgico, comum em crianças, não ginecológico." },
+                    { text: "Gravidez ectópica.", correct: true, commentary: "Correto. A tabela de diagnósticos diferenciais do documento lista a gravidez ectópica como uma das principais causas ginecológicas que podem simular um quadro de apendicite aguda." },
+                    { text: "Pielonefrite.", commentary: "Incorreto. A pielonefrite é um diagnóstico diferencial urológico. Embora comum em mulheres, sua origem é no trato urinário." }
+                ]
+            },
+            // Bloco 2: Doença Diverticular
+            {
+                question: "A doença diverticular é uma condição comum, cuja prevalência aumenta com a idade. De acordo com o material de referência, qual a prevalência esperada em indivíduos com mais de 80 anos?",
+                options: [
+                    { text: "Menos de 10%.", commentary: "Incorreto. A prevalência é significativamente maior nesta faixa etária." },
+                    { text: "Cerca de 30%.", commentary: "Incorreto. Esta prevalência corresponde a uma faixa etária mais jovem, como a quinta década de vida." },
+                    { text: "Entre 50% e 70%.", correct: true, commentary: "Correto. O documento afirma que a prevalência da doença diverticular é de '50 e 70% nos maiores de 80 anos'." },
+                    { text: "Quase 100%.", commentary: "Incorreto. Embora muito prevalente, não atinge a totalidade da população idosa." }
+                ]
+            },
+            {
+                question: "Um paciente de 65 anos, diagnosticado com diverticulose colônica, busca orientação sobre mudanças no estilo de vida. Qual dos seguintes fatores de risco está associado ao desenvolvimento da doença diverticular?",
+                options: [
+                    { text: "Dieta rica em fibras, baixo consumo de carne vermelha e prática regular de atividade física.", commentary: "Incorreto. Estes são fatores protetores, recomendados para prevenir a doença e suas complicações." },
+                    { text: "Sedentarismo, dieta pobre em fibras, excesso de carne vermelha e tabagismo.", correct: true, commentary: "Correto. O material lista 'Alimentação pobre em fibras', 'Excesso de carne vermelha', 'Tabagismo' e 'Sedentarismo' como fatores de risco para a doença diverticular." },
+                    { text: "Predisposição genética exclusiva, sem influência de fatores ambientais ou dietéticos.", commentary: "Incorreto. Embora possa haver um componente genético, os fatores de risco ambientais e dietéticos desempenham um papel fundamental." },
+                    { text: "Consumo excessivo de laticínios, histórico de doença celíaca e microbiota intestinal com excesso de Lactobacillus.", commentary: "Incorreto. Estes fatores não são mencionados no texto como riscos primários para a doença diverticular." }
+                ]
+            },
+            {
+                question: "A fisiopatologia da diverticulite aguda envolve uma sequência de eventos que culminam na inflamação e potencial perfuração de um divertículo. Qual alternativa descreve corretamente esse processo?",
+                options: [
+                    { text: "Aumento da pressão intraluminal → herniação da mucosa e submucosa através de pontos de fraqueza na parede colônica → inflamação primária do divertículo por causas autoimunes → obstrução secundária.", commentary: "Incorreto. A primeira parte descreve a formação do divertículo (diverticulose), não a inflamação (diverticulite). A inflamação não é primariamente autoimune." },
+                    { text: "Obstrução do óstio diverticular por fezes → aumento da pressão local e isquemia tecidual → proliferação bacteriana e inflamação → microperfuração e inflamação da gordura pericólica.", correct: true, commentary: "Correto. Esta é a sequência exata descrita no material: obstrução, trauma local, isquemia, inflamação bacteriana e microperfuração com inflamação pericólica." },
+                    { text: "Infecção sistêmica que se aloja nos divertículos → formação de biofilme bacteriano → erosão progressiva da parede do divertículo → macroperfuração sem inflamação prévia.", commentary: "Incorreto. A diverticulite é um processo inflamatório local, não uma infecção sistêmica. A inflamação precede a macroperfuração." },
+                    { text: "Trauma direto na parede abdominal → lesão vascular mesentérica → isquemia de um segmento do cólon → necrose e inflamação dos divertículos preexistentes.", commentary: "Incorreto. Esta descrição é mais compatível com colite isquêmica de origem traumática, não com a fisiopatologia típica da diverticulite." }
+                ]
+            },
+            {
+                question: "A maioria dos pacientes com doença diverticular (diverticulose) é assintomática. No entanto, uma parcela desenvolve sintomas ou complicações. Qual porcentagem de pacientes com diverticulose evolui com diverticulite aguda?",
+                options: [
+                    { text: "Aproximadamente 5%.", correct: true, commentary: "Correto. O texto afirma que, da maioria assintomática, '5% --> complicado com Diverticulite'." },
+                    { text: "Cerca de 25%.", commentary: "Incorreto. Esta porcentagem corresponde aos pacientes que desenvolvem sintomas como dor e desconforto abdominal, mas não necessariamente diverticulite." },
+                    { text: "Entre 50% e 60%.", commentary: "Incorreto. Este valor é muito superior ao relatado na literatura e no documento." },
+                    { text: "Mais de 75%.", commentary: "Incorreto. A grande maioria dos portadores de divertículos permanece assintomática ao longo da vida." }
+                ]
+            },
+            {
+                question: "Os divertículos colônicos são considerados 'pseudodivertículos'. A definição correta de um pseudodivertículo, neste contexto, é:",
+                options: [
+                    { text: "Uma protrusão de todas as camadas da parede do cólon (mucosa, submucosa, muscular e serosa).", commentary: "Incorreto. Esta é a definição de um divertículo verdadeiro, que é raro no cólon." },
+                    { text: "Uma herniação apenas da camada serosa através da muscular.", commentary: "Incorreto. A serosa é a camada mais externa; a herniação ocorre de dentro para fora." },
+                    { text: "Uma protrusão da mucosa e submucosa através da camada muscular da parede do cólon.", correct: true, commentary: "Correto. O material define os divertículos colônicos como 'protrusões através da mucosa e submucosa do cólon... com formação de pseudodivertículos', pois não contêm todas as camadas da parede." },
+                    { text: "Uma inflamação da parede colônica que simula a aparência de um divertículo em exames de imagem.", commentary: "Incorreto. Esta não é a definição patológica de um pseudodivertículo, mas sim uma descrição de uma possível alteração inflamatória." }
+                ]
+            },
+            {
+                question: "Um homem de 72 anos apresenta-se no serviço de emergência com dor abdominal de início há 48 horas, localizada predominantemente na fossa ilíaca esquerda, associada a febre e alteração do hábito intestinal. Ao exame físico, há sinais de irritação peritoneal localizada nessa região. Qual é a hipótese diagnóstica mais provável?",
+                options: [
+                    { text: "Apendicite aguda com situs inversus.", commentary: "Incorreto. Embora possível, o situs inversus é uma condição rara. A localização da dor na fossa ilíaca esquerda em um idoso aponta para um diagnóstico muito mais comum." },
+                    { text: "Pancreatite aguda.", commentary: "Incorreto. A pancreatite tipicamente causa dor epigástrica que irradia para o dorso, não dor localizada na fossa ilíaca esquerda." },
+                    { text: "Diverticulite aguda.", correct: true, commentary: "Correto. A diverticulite aguda é a 'causa mais comum de dor no quadrante inferior esquerdo em adultos'. O quadro clínico de dor na FIE, febre e alteração intestinal em um paciente idoso é altamente sugestivo." },
+                    { text: "Colite isquêmica.", commentary: "Incorreto. A colite isquêmica pode causar dor na FIE, mas geralmente é acompanhada de diarreia sanguinolenta e tem uma apresentação mais súbita." }
+                ]
+            },
+            {
+                question: "Para um paciente com forte suspeita clínica de diverticulite aguda, qual é o exame de imagem de escolha para confirmação diagnóstica, avaliação de complicações e estadiamento?",
+                options: [
+                    { text: "Colonoscopia, para visualização direta dos divertículos inflamados.", commentary: "Incorreto. A colonoscopia é contraindicada na fase aguda da diverticulite devido ao risco elevado de perfuração do cólon inflamado." },
+                    { text: "Radiografia simples de abdome, para identificar a presença de divertículos.", commentary: "Incorreto. A radiografia simples não visualiza divertículos e serve apenas para avaliar complicações como pneumoperitônio ou obstrução, tendo baixa sensibilidade para o diagnóstico." },
+                    { text: "Ultrassonografia abdominal, por ser um método rápido e não invasivo.", commentary: "Incorreto. Embora possa ser utilizada, a USG tem menor acurácia que a TC, especialmente para avaliar a extensão da inflamação e complicações como abscessos retroperitoneais." },
+                    { text: "Tomografia computadorizada de abdome com contraste.", correct: true, commentary: "Correto. O documento é claro ao afirmar que a 'TC de abdome com duplo contraste... tem sensibilidade e especificidade de até 100%' e é o exame de escolha para diagnóstico e avaliação de complicações." }
+                ]
+            },
+            {
+                question: "Um paciente com diverticulite aguda realiza uma tomografia computadorizada que evidencia um abscesso de 6 cm localizado na pelve. De acordo com a classificação de Hinchey modificada, baseada em achados de imagem, como esse caso seria classificado?",
+                options: [
+                    { text: "Hinchey Ia - Flegmão pericólico.", commentary: "Incorreto. Hinchey Ia corresponde à inflamação pericólica confinada (flegmão), sem a formação de um abscesso colecionado." },
+                    { text: "Hinchey Ib - Pequeno abscesso pericólico (≤ 4 cm).", commentary: "Incorreto. Hinchey Ib refere-se a um abscesso pericólico (próximo ao cólon) e pequeno. O caso descreve um abscesso grande (6 cm) e a distância (na pelve)." },
+                    { text: "Hinchey II - Abscesso pélvico, intra-abdominal ou retroperitoneal a distância.", correct: true, commentary: "Correto. A classificação de Hinchey modificada define o estágio II como 'Abscessos grandes, estendendo-se a pelve, retroperitonio ou distantes'. Um abscesso pélvico de 6 cm se enquadra perfeitamente nesta categoria." },
+                    { text: "Hinchey III - Peritonite purulenta generalizada.", commentary: "Incorreto. Hinchey III implica ruptura do abscesso com pus espalhado pela cavidade abdominal, um achado tomográfico que não foi descrito no enunciado." }
+                ]
+            },
+            {
+                question: "A colonoscopia é um exame importante na avaliação da doença diverticular, mas seu uso é restrito na fase aguda. Qual é a principal razão para a contraindicação da colonoscopia durante um episódio de diverticulite aguda?",
+                options: [
+                    { text: "O risco de sedação em um paciente com possível sepse.", commentary: "Incorreto. Embora a sedação exija cautela em pacientes instáveis, este não é o principal motivo para a contraindicação do procedimento em si." },
+                    { text: "A baixa sensibilidade do exame para detectar inflamação pericólica.", commentary: "Incorreto. A colonoscopia avalia a mucosa interna, não sendo o método ideal para ver inflamação externa (pericólica), mas a principal contraindicação é outra." },
+                    { text: "O alto risco de perfuração do cólon inflamado e friável.", correct: true, commentary: "Correto. O documento afirma que a colonoscopia é 'contraindicada em fase aguda pelo risco de perfuração'. A insuflação de ar e a manipulação do aparelho em uma parede intestinal edemaciada e inflamada aumentam drasticamente este risco." },
+                    { text: "A impossibilidade de realizar o preparo intestinal adequado.", commentary: "Incorreto. Embora o preparo seja difícil e possa piorar os sintomas, a principal preocupação que contraindica o exame é a segurança do paciente e o risco de perfuração." }
+                ]
+            },
+            {
+                question: "Um paciente de 68 anos é diagnosticado com diverticulite aguda Hinchey IV. O que esse estágio representa e qual a sua mortalidade associada?",
+                options: [
+                    { text: "Representa um abscesso pélvico, com mortalidade em torno de 13%.", commentary: "Incorreto. Abscesso pélvico corresponde ao estágio II. A mortalidade do estágio III é de 13%." },
+                    { text: "Significa peritonite purulenta generalizada, com mortalidade de 13%.", commentary: "Incorreto. Peritonite purulenta é o estágio III, com mortalidade de 13%." },
+                    { text: "Corresponde a um flegmão pericólico, com mortalidade inferior a 5%.", commentary: "Incorreto. Flegmão pericólico é o estágio Ia, com baixa mortalidade (inferior a 5%)." },
+                    { text: "Representa peritonite fecal generalizada, com mortalidade de aproximadamente 43%.", correct: true, commentary: "Correto. O estágio IV de Hinchey é definido como 'Ruptura livre de divertículo... com contaminação por fezes', ou seja, peritonite fecal. O documento aponta que a mortalidade para este estágio é de 43%." }
+                ]
+            },
+            // Bloco 3: DII
+            {
+                question: "Um paciente de 30 anos é submetido a uma colonoscopia que revela úlceras aftosas, lesões salteadas (segmentares) e um aspecto de 'pedras de paralelepípedo' (cobblestone) no cólon transverso, com o reto poupado. Qual é o diagnóstico mais provável?",
+                options: [
+                    { text: "Retocolite Ulcerativa (RCU), devido ao acometimento do cólon transverso.", commentary: "Incorreto. Embora a RCU possa se estender até o cólon transverso, ela tem um padrão contínuo a partir do reto e não apresenta lesões salteadas ou aspecto em cobblestone." },
+                    { text: "Doença de Crohn (DC), devido às características de lesões salteadas, aspecto em cobblestone e reto poupado.", correct: true, commentary: "Correto. 'Lesões segmentares (salteadas)', 'Aspecto pavimentoso ou em mosaico (cobblestone)' e 'Reto poupado' são características macroscópicas clássicas da Doença de Crohn, conforme a tabela comparativa do material." },
+                    { text: "Colite infecciosa, pela presença de úlceras aftosas.", commentary: "Incorreto. Embora úlceras aftosas possam ocorrer em infecções, o conjunto de achados (lesões salteadas, cobblestone, cronicidade implícita) é muito mais característico da Doença de Crohn." },
+                    { text: "Colite isquêmica, pelo envolvimento segmentar.", commentary: "Incorreto. A colite isquêmica é segmentar, mas geralmente ocorre em pacientes mais velhos com fatores de risco vascular e não apresenta o aspecto em cobblestone." }
+                ]
+            },
+            {
+                question: "Durante a análise histopatológica de biópsias colônicas de um paciente com diarreia crônica, o patologista observa um processo inflamatório transmural, com a presença de granulomas epitelioides não caseosos. Este achado é altamente sugestivo de qual condição?",
+                options: [
+                    { text: "Retocolite Ulcerativa.", commentary: "Incorreto. A inflamação na RCU é restrita à mucosa e submucosa, e os granulomas estão ausentes." },
+                    { text: "Doença de Crohn.", correct: true, commentary: "Correto. A inflamação 'segmentar, focal, transmural' e a presença de 'Granulomas epitelioides' são achados microscópicos característicos da Doença de Crohn, com alto valor diagnóstico." },
+                    { text: "Diverticulite aguda.", commentary: "Incorreto. A diverticulite apresenta inflamação aguda e crônica, mas não granulomas epitelioides como característica primária." },
+                    { text: "Câncer colorretal.", commentary: "Incorreto. O câncer colorretal é caracterizado pela presença de células neoplásicas malignas, não por granulomas inflamatórios." }
+                ]
+            },
+            {
+                question: "Uma paciente de 25 anos apresenta diarreia crônica com sangue e muco, tenesmo e dor abdominal em cólica no quadrante inferior esquerdo. O exame de colonoscopia mostra inflamação contínua e difusa, iniciando-se no reto e estendendo-se até o cólon sigmoide, com perda do padrão vascular. Qual das seguintes opções é a mais provável?",
+                options: [
+                    { text: "Doença de Crohn, pois afeta pacientes jovens.", commentary: "Incorreto. Embora afete jovens, o padrão de acometimento contínuo a partir do reto é atípico para Crohn." },
+                    { text: "Retocolite Ulcerativa, pelo padrão de acometimento contínuo a partir do reto.", correct: true, commentary: "Correto. A RCU é caracterizada por um processo inflamatório 'simétrico e contínuo' que invariavelmente acomete o reto. Os sintomas de diarreia sanguinolenta, tenesmo e o padrão endoscópico são clássicos da RCU distal." },
+                    { text: "Doença de Crohn, pela presença de sangue nas fezes e tenesmo.", commentary: "Incorreto. Sangue e tenesmo são muito mais proeminentes na RCU. O padrão de inflamação contínua é o diferenciador chave aqui." },
+                    { text: "Retocolite Ulcerativa, pois sempre se limita ao quadrante inferior esquerdo.", commentary: "Incorreto. A RCU pode se estender por todo o cólon (pancolite). O fato de estar limitada ao cólon esquerdo neste caso é uma forma de apresentação, não uma regra absoluta." }
+                ]
+            },
+            {
+                question: "A avaliação sorológica em pacientes com suspeita de Doença Inflamatória Intestinal pode oferecer suporte diagnóstico. Um resultado com p-ANCA reagente e ASCA não reagente é mais frequentemente associado a qual diagnóstico?",
+                options: [
+                    { text: "Doença de Crohn.", commentary: "Incorreto. A Doença de Crohn está mais associada à positividade do ASCA e negatividade do p-ANCA." },
+                    { text: "Doença Celíaca.", commentary: "Incorreto. A Doença Celíaca tem seus próprios marcadores sorológicos, como o anti-transglutaminase (anti-TTG) e anti-endomísio, não estando relacionada ao p-ANCA ou ASCA." },
+                    { text: "Retocolite Ulcerativa.", correct: true, commentary: "Correto. O resumo no final do documento é claro: 'P-ANCA reagente e ASCA não reagente = mais provável retocolite ulcerativa'." },
+                    { text: "Colite indeterminada, pois esses marcadores não têm valor diagnóstico.", commentary: "Incorreto. Embora a acurácia seja limitada e haja sobreposição, o padrão p-ANCA+/ASCA- tem uma forte associação com a RCU e pode auxiliar no diagnóstico diferencial." }
+                ]
+            },
+            {
+                question: "Um paciente com diagnóstico de longa data de Doença de Crohn desenvolve uma complicação caracterizada pela comunicação anormal entre o íleo e a bexiga. Qual o nome dessa complicação, que é significativamente mais comum na DC do que na RCU?",
+                options: [
+                    { text: "Estenose.", commentary: "Incorreto. Estenose é um estreitamento da luz intestinal, também comum na DC, mas não é uma comunicação anormal entre órgãos." },
+                    { text: "Megacólon tóxico.", commentary: "Incorreto. Megacólon tóxico é uma dilatação aguda do cólon, uma complicação mais temida na RCU, e não uma fístula." },
+                    { text: "Fístula.", correct: true, commentary: "Correto. Uma fístula é uma comunicação anormal entre duas superfícies epitelizadas. A inflamação transmural da Doença de Crohn predispõe à formação de fístulas (entero-vesicais, entero-cutâneas, etc.), que são raras na RCU." },
+                    { text: "Pseudopólipo.", commentary: "Incorreto. Pseudopólipos são ilhas de mucosa regenerativa em meio a áreas de ulceração, encontrados em ambas as doenças, mas não são uma comunicação entre órgãos." }
+                ]
+            },
+            {
+                question: "Um paciente com Doença de Crohn em atividade apresenta nódulos dolorosos e avermelhados na região anterior das pernas. Essa manifestação cutânea é conhecida como:",
+                options: [
+                    { text: "Pioderma gangrenoso.", commentary: "Incorreto. O pioderma gangrenoso é outra manifestação cutânea, mas se caracteriza por úlceras profundas e dolorosas, de evolução rápida, e não por nódulos." },
+                    { text: "Eritema nodoso.", correct: true, commentary: "Correto. O material descreve o eritema nodoso como 'nódulos dolorosos e avermelhados nas pernas', uma manifestação extraintestinal comum da DII, especialmente na Doença de Crohn." },
+                    { text: "Psoríase.", commentary: "Incorreto. Embora a psoríase possa ter uma associação com a DII, a descrição clínica do enunciado corresponde ao eritema nodoso." },
+                    { text: "Uveíte.", commentary: "Incorreto. A uveíte é uma manifestação oftálmica (inflamação da úvea), que causa dor e olho vermelho, não uma lesão de pele." }
+                ]
+            },
+            {
+                question: "Um paciente de 40 anos, com diagnóstico de Retocolite Ulcerativa, queixa-se de dor lombar de característica inflamatória e rigidez matinal. A investigação revela inflamação das articulações sacroilíacas. Qual manifestação extraintestinal está presente?",
+                options: [
+                    { text: "Artralgia periférica.", commentary: "Incorreto. Artralgia é dor articular sem inflamação evidente. O quadro descrito, com dor lombar inflamatória e achado de imagem, aponta para uma espondiloartropatia axial." },
+                    { text: "Espondilite anquilosante.", commentary: "Incorreto. A espondilite anquilosante é uma forma mais avançada e grave, caracterizada por rigidez progressiva e fusão vertebral. O achado descrito é a sacroileíte, que pode ou não evoluir para espondilite anquilosante." },
+                    { text: "Sacroileíte.", correct: true, commentary: "Correto. A descrição de dor lombar inflamatória com evidência de inflamação das articulações sacroilíacas define a sacroileíte, uma manifestação reumatológica comum na DII." },
+                    { text: "Colangite esclerosante primária.", commentary: "Incorreto. Esta é uma manifestação hepatobiliar, que causa inflamação e fibrose dos ductos biliares, não dor lombar inflamatória." }
+                ]
+            },
+            {
+                question: "Qual das seguintes manifestações clínicas é descrita como muito comum e característica da Retocolite Ulcerativa, especialmente na proctite, mas incomum na Doença de Crohn?",
+                options: [
+                    { text: "Desnutrição e massa abdominal palpável.", commentary: "Incorreto. A desnutrição e a presença de massa abdominal são muito mais frequentes e características da Doença de Crohn." },
+                    { text: "Vômitos e sintomas obstrutivos.", commentary: "Incorreto. Sintomas obstrutivos devido a estenoses são uma marca da Doença de Crohn, enquanto vômitos são raros na RCU." },
+                    { text: "Tenesmo.", correct: true, commentary: "Correto. A tabela comparativa do documento indica que o tenesmo (sensação de evacuação incompleta) é 'muito comum (proctite)' na RCU e 'incomum' na Doença de Crohn, devido à intensa inflamação retal." },
+                    { text: "Fístulas perianais.", commentary: "Incorreto. Fístulas são uma complicação característica da Doença de Crohn (ocorrendo em até 30% dos casos) e raras na RCU." }
+                ]
+            },
+            {
+                question: "Um paciente com Doença de Crohn com extenso acometimento ileal é admitido com fadiga, palidez e queilose angular. O hemograma revela VCM de 115 fL (elevado) e hemoglobina de 9.8 g/dL. Qual é o tipo de anemia mais provável e sua causa?",
+                options: [
+                    { text: "Anemia microcítica por deficiência de ferro devido a sangramento crônico.", commentary: "Incorreto. A anemia microcítica (VCM baixo) pode ocorrer, mas o VCM de 115 fL indica uma anemia macrocítica." },
+                    { text: "Anemia de doença crônica, normocítica e normocrômica.", commentary: "Incorreto. A anemia de doença crônica geralmente é normocítica (VCM normal), não macrocítica." },
+                    { text: "Anemia macrocítica por deficiência de vitamina B12 e/ou folato devido à má absorção no íleo.", correct: true, commentary: "Correto. O íleo terminal é o principal local de absorção da vitamina B12. A inflamação ou ressecção extensa nesta área, comum na Doença de Crohn, leva à má absorção e, consequentemente, à anemia megaloblástica (macrocítica), como indicado pelo VCM elevado." },
+                    { text: "Anemia hemolítica autoimune, uma complicação rara da DII.", commentary: "Incorreto. Embora possa ocorrer, a anemia hemolítica não é a causa mais provável para o quadro de má absorção e macrocitose descrito." }
+                ]
+            },
+            {
+                question: "Ao realizar o exame físico de um paciente com suspeita de Doença de Crohn, qual achado é considerado obrigatório de ser investigado e é frequentemente encontrado nesta doença, mas raro na RCU?",
+                options: [
+                    { text: "Dor à palpação no quadrante inferior esquerdo.", commentary: "Incorreto. A dor no QIE é mais característica da RCU. Na DC, a dor é mais comum no QID, devido ao acometimento do íleo terminal." },
+                    { text: "Presença de massa palpável no quadrante inferior direito.", commentary: "Incorreto. Embora uma massa no QID seja frequente na DC, o exame obrigatório e mais distintivo é outro." },
+                    { text: "Exame da região perianal em busca de fissuras, fístulas ou abscessos.", correct: true, commentary: "Correto. O documento enfatiza: 'O exame das regiões perianal e perineal é obrigatório em todos os casos em que se suspeita da doença de Crohn: Fissuras, fístulas e abscessos são achados muito frequentes'." },
+                    { text: "Distensão abdominal com ruídos hidroaéreos aumentados.", commentary: "Incorreto. A distensão abdominal pode ocorrer em ambas as doenças e não é um achado específico ou obrigatório de ser investigado apenas na DC." }
+                ]
+            },
+            {
+                question: "Para classificar a gravidade de um surto agudo de Retocolite Ulcerativa, diversos parâmetros são utilizados. Um paciente é classificado com um surto grave se apresentar:",
+                options: [
+                    { text: "4 a 5 evacuações por dia, temperatura normal e hemoglobina > 10.5 g/dL.", commentary: "Incorreto. Estes parâmetros correspondem a um surto de gravidade moderada, de acordo com a tabela de classificação." },
+                    { text: "Menos de 4 evacuações por dia, sem sangue nas fezes, e VHS < 30 mm/1 hora.", commentary: "Incorreto. Estes são os critérios para um surto de gravidade leve." },
+                    { text: "6 ou mais evacuações por dia, com sangue, e pelo menos um sinal de acometimento sistêmico como febre ou taquicardia.", correct: true, commentary: "Correto. A tabela de classificação da RCU define o surto grave por ≥ 6 evacuações/dia, com sangue, e a presença de pelo menos um critério de toxicidade sistêmica (febre, taquicardia, anemia ou VHS elevado)." },
+                    { text: "Apenas tenesmo e urgência, sem alterações nos exames laboratoriais.", commentary: "Incorreto. Estes sintomas podem estar presentes em surtos leves, mas a classificação de gravidade depende do número de evacuações e dos marcadores sistêmicos." }
+                ]
+            },
+            {
+                question: "Um paciente recém-diagnosticado com Doença de Crohn é avaliado quanto aos fatores de mau prognóstico. Qual dos seguintes achados indica um pior prognóstico?",
+                options: [
+                    { text: "Idade ao diagnóstico superior a 40 anos e doença limitada ao íleo.", commentary: "Incorreto. Idade < 40 anos ao diagnóstico é um fator de mau prognóstico." },
+                    { text: "Ausência de necessidade de corticoides na primeira crise e lesões superficiais na endoscopia.", commentary: "Incorreto. Estes são indicadores de um prognóstico mais favorável." },
+                    { text: "Presença de doença extensa (> 100 cm de intestino), úlceras profundas e necessidade de corticoide no momento do diagnóstico.", correct: true, commentary: "Correto. O documento lista explicitamente 'Ulcerações profundas', 'Doença extensa (> 100cm do intestino)' e 'Necessidade de corticoide ao diagnostico' como indicadores de mau prognóstico." },
+                    { text: "Resposta rápida e sustentada ao tratamento com mesalazina.", commentary: "Incorreto. Uma boa resposta ao tratamento inicial indica um prognóstico melhor." }
+                ]
+            },
+            {
+                question: "Qual marcador fecal é um indicador sensível de inflamação intestinal ativa, sendo útil tanto para o diagnóstico diferencial de diarreia crônica quanto para o monitoramento da resposta terapêutica e recidiva na DII?",
+                options: [
+                    { text: "Elastase fecal.", commentary: "Incorreto. A elastase fecal é um marcador de insuficiência pancreática exócrina, não de inflamação intestinal." },
+                    { text: "Sangue oculto nas fezes.", commentary: "Incorreto. Embora possa estar positivo, o teste de sangue oculto é inespecífico e não quantifica a inflamação como outros marcadores." },
+                    { text: "Calprotectina ou lactoferrina fecal.", correct: true, commentary: "Correto. O documento menciona que 'Lactoferrina e calprotectina -> secretadas por leucócitos, elevação em processos inflamatórios intestinais, marcadores de resposta terapêutica e recidiva'." },
+                    { text: "Pesquisa de gordura fecal.", commentary: "Incorreto. A pesquisa de gordura fecal (esteatorreia) avalia má absorção de gorduras, que pode ocorrer na Doença de Crohn, mas não é um marcador direto de atividade inflamatória." }
+                ]
+            },
+            {
+                question: "Na Doença de Crohn, o acometimento do intestino delgado é comum. Qual exame de imagem é mais apropriado para avaliar a extensão da doença no delgado e identificar complicações como estenoses e fístulas?",
+                options: [
+                    { text: "Radiografia simples de abdome.", commentary: "Incorreto. A radiografia simples tem baixa sensibilidade para avaliar a mucosa do intestino delgado e só é útil para ver complicações como obstrução ou perfuração." },
+                    { text: "Ultrassonografia convencional de abdome.", commentary: "Incorreto. A USG convencional tem dificuldade em avaliar todo o intestino delgado devido à interposição de gases. O ultrassom com contraste pode ser útil, mas não é o padrão-ouro." },
+                    { text: "Enterotomografia ou Enterorressonância.", correct: true, commentary: "Correto. O documento destaca a 'TC de abdome com contraste oral e venoso' (Entero-TC) e a 'RNM pélvica' (e por extensão, a Entero-RM) para avaliar o acometimento do delgado, fístulas e abscessos, sendo a referência para avaliação da extensão da DC." },
+                    { text: "Endoscopia digestiva alta padrão.", commentary: "Incorreto. A endoscopia alta padrão avalia apenas o esôfago, estômago e duodeno proximal, não sendo capaz de examinar o jejuno e o íleo, locais frequentemente acometidos pela Doença de Crohn." }
+                ]
+            },
+            {
+                question: "Um paciente com Doença de Crohn perianal complexa precisa de uma avaliação detalhada da anatomia das fístulas e da presença de abscessos pélvicos. Qual é o exame de imagem de escolha para essa finalidade?",
+                options: [
+                    { text: "Tomografia computadorizada do abdome.", commentary: "Incorreto. Embora a TC possa identificar abscessos, ela tem menor resolução para os tecidos moles da pelve e para o detalhamento de trajetos fistulosos em comparação com a ressonância magnética." },
+                    { text: "Colonoscopia.", commentary: "Incorreto. A colonoscopia avalia a mucosa do cólon e pode identificar o orifício interno da fístula, mas não consegue mapear seu trajeto através dos tecidos perianais." },
+                    { text: "Fistulografia.", commentary: "Incorreto. A fistulografia, que envolve a injeção de contraste no trajeto da fístula, é um método mais antigo e menos acurado que a ressonância, além de ser invasivo e doloroso." },
+                    { text: "Ressonância magnética pélvica.", correct: true, commentary: "Correto. O documento afirma que a 'RNM pélvica' é utilizada na 'Doença de Crohn perianal para avaliar fístulas pélvicas e abscessos', sendo o padrão-ouro por sua excelente resolução de partes moles." }
+                ]
+            }
+
+        ];
+
+        // Elementos do DOM
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+
+        const startBtn = document.getElementById('start-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        const questionCounter = document.getElementById('question-counter');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const scoreText = document.getElementById('score-text');
+        const progressBar = document.getElementById('progress-bar');
+        
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let questions = [];
+
+        // Funções do Quiz
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            
+            questions = shuffleArray([...quizData]);
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            nextBtn.classList.add('hidden');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            feedbackArea.classList.add('hidden');
+            feedbackArea.innerHTML = '';
+            nextBtn.classList.add('hidden');
+
+            const currentQuestion = questions[currentQuestionIndex];
+            
+            questionCounter.textContent = `Questão ${currentQuestionIndex + 1} de ${questions.length}`;
+            questionText.textContent = currentQuestion.question;
+            optionsContainer.innerHTML = '';
+
+            const shuffledOptions = shuffleArray([...currentQuestion.options]);
+
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.innerHTML = option.text;
+                button.classList.add('option-btn', 'w-full', 'p-4', 'border-2', 'border-gray-300', 'rounded-lg', 'text-left', 'hover:bg-blue-100', 'hover:border-blue-400');
+                button.onclick = (event) => selectAnswer(event, option.correct, currentQuestion.options);
+                optionsContainer.appendChild(button);
+            });
+            
+            updateProgressBar();
+        }
+
+        function selectAnswer(event, isCorrect, allOptions) {
+            if (isCorrect) {
+                score++;
+            }
+
+            // Desabilita todos os botões
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                button.classList.remove('hover:bg-blue-100', 'hover:border-blue-400');
+            });
+
+            // Mostra os comentários
+            feedbackArea.innerHTML = '';
+            allOptions.forEach(opt => {
+                const commentaryDiv = document.createElement('div');
+                commentaryDiv.classList.add('commentary-box', 'p-4', 'rounded-md', 'mb-3');
+                
+                const title = document.createElement('p');
+                title.classList.add('font-bold', 'mb-1');
+                title.innerHTML = `Alternativa: "${opt.text.substring(0, 50)}..."`;
+
+                const commentary = document.createElement('p');
+                commentary.innerHTML = opt.commentary;
+                
+                if (opt.correct) {
+                    commentaryDiv.classList.add('correct-commentary');
+                    title.classList.add('text-green-700');
+                } else {
+                    commentaryDiv.classList.add('incorrect-commentary');
+                    title.classList.add('text-red-700');
+                }
+                
+                commentaryDiv.appendChild(title);
+                commentaryDiv.appendChild(commentary);
+                feedbackArea.appendChild(commentaryDiv);
+            });
+
+            feedbackArea.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            scoreText.textContent = `${score} / ${questions.length}`;
+        }
+
+        function updateProgressBar() {
+            const progressPercentage = ((currentQuestionIndex) / questions.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+        }
+        
+        // Event Listeners
+        startBtn.addEventListener('click', startQuiz);
+        nextBtn.addEventListener('click', showNextQuestion);
+        restartBtn.addEventListener('click', startQuiz);
+
+    </script>
+</body>
+</html>
